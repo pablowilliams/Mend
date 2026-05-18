@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Noise and redundancy — Mend</title>
+  <meta name="description" content="An interactive essay on error-correcting codes. Part one: why every channel is noisy, and how raw redundancy buys reliability.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="index.html">Mend</a>
+      <span class="tagline">An interactive essay on how data survives a noisy world</span>
+    </div>
+  </header>
+
+  <nav class="parts" aria-label="Essay parts">
+    <ol>
+      <li><a href="index.html" aria-current="page">1. Noise &amp; redundancy</a></li>
+      <li><a href="parity.html">2. Parity</a></li>
+      <li><a href="hamming.html">3. Hamming codes</a></li>
+      <li><a href="reed-solomon.html">4. Reed-Solomon</a></li>
+      <li><a href="qr.html">5. QR codes</a></li>
+    </ol>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="eyebrow">Part 1</p>
+      <h1>Noise and redundancy</h1>
+      <p class="lede">
+        Every channel is noisy. A scratched disc, a faint radio signal, a cosmic
+        ray flipping a bit in memory — somewhere between sender and receiver, a
+        zero becomes a one. Error-correcting codes are how data arrives intact
+        anyway.
+      </p>
+
+      <p>
+        Start with the problem in its rawest form. You want to send a single
+        bit. The channel, now and then, flips it. The receiver has no separate
+        way to know the truth — all it ever sees is what arrives. If a flip
+        happens, the receiver believes the wrong value, and nothing in the bit
+        itself gives the lie away.
+      </p>
+
+      <p>
+        The only cure is to send <strong>more than the message</strong>. Extra
+        bits, carrying no new information, arranged so that the noise has to
+        work much harder to produce a believable lie. That surplus is
+        <strong>redundancy</strong>, and spending it well is the whole subject.
+      </p>
+
+      <h2>The bluntest instrument</h2>
+      <p>
+        The simplest redundant code just repeats. To send a message, send it
+        three times. The receiver compares the copies bit by bit and takes the
+        <strong>majority vote</strong>: if two copies agree and one differs, the
+        odd one out is assumed corrupted. A single flip in any one copy is
+        silently outvoted and repaired.
+      </p>
+
+      <div class="figure" id="demo"></div>
+
+      <p>
+        Corrupt one bit in the grid and decode — the majority absorbs it.
+        Corrupt two bits in the <em>same column</em> and the vote tips the wrong
+        way: the code fails. That is the bargain in miniature. The repetition
+        code corrects a single error per column, and it pays dearly for it.
+      </p>
+
+      <div class="note">
+        <strong>The price.</strong> To send seven bits, the demo transmitted
+        twenty-one. Two thirds of the channel carried nothing new. The
+        repetition code's <em>rate</em> — useful bits over total bits — is one
+        third. It works, and almost no real system uses it, because the rest of
+        this essay does far better for far less.
+      </div>
+
+      <h2>The questions that follow</h2>
+      <p>
+        Every code answers two questions. How many errors can it
+        <strong>detect</strong> — notice that something is wrong? And how many
+        can it <strong>correct</strong> — repair without asking for a resend?
+        Detection is cheap; correction is dear. The art is getting more of both
+        from less redundancy.
+      </p>
+      <p>
+        <strong>Parity</strong> adds a single bit and detects any one error.
+        <strong>Hamming codes</strong> add a handful and <em>locate</em> the
+        error precisely. <strong>Reed-Solomon</strong> works on whole symbols
+        and shrugs off bursts of damage. And QR codes wrap Reed-Solomon around a
+        printed square so it survives coffee, scratches and a torn corner. Four
+        pages, each one buying more reliability with less waste.
+      </p>
+
+      <nav class="pager" aria-label="Pagination">
+        <span aria-disabled="true">
+          <span class="dir">Previous</span>
+          <span class="ttl">The beginning</span>
+        </span>
+        <a class="next" rel="next" href="parity.html">
+          <span class="dir">Next, part 2</span>
+          <span class="ttl">Parity →</span>
+        </a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      Mend — an interactive essay on error-correcting codes. Built with vanilla
+      HTML, CSS and JavaScript; no frameworks, no build step. Keyboard-operable
+      and built to WCAG 2.2 AA.
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    Mend.initCodec({
+      mount: "#demo",
+      mode: "repetition",
+      caption: "<b>Demo 1 — the repetition code.</b> Each row is one copy of the same " +
+        "seven-bit message. Click a cell, or use the arrow keys and Enter, to " +
+        "corrupt a transmitted bit. Decode takes a majority vote in every column."
+    });
+  </script>
+</body>
+</html>

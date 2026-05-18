@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reed-Solomon — Mend</title>
+  <meta name="description" content="How Reed-Solomon codes work on whole symbols instead of bits, making them ideal against bursts of damage.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="index.html">Mend</a>
+      <span class="tagline">An interactive essay on how data survives a noisy world</span>
+    </div>
+  </header>
+
+  <nav class="parts" aria-label="Essay parts">
+    <ol>
+      <li><a href="index.html">1. Noise &amp; redundancy</a></li>
+      <li><a href="parity.html">2. Parity</a></li>
+      <li><a href="hamming.html">3. Hamming codes</a></li>
+      <li><a href="reed-solomon.html" aria-current="page">4. Reed-Solomon</a></li>
+      <li><a href="qr.html">5. QR codes</a></li>
+    </ol>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="eyebrow">Part 4</p>
+      <h1>Reed-Solomon</h1>
+      <p class="lede">
+        Hamming codes count individual bits. Real damage rarely arrives one bit
+        at a time — a scratch, a dropout, a smudge ruins a whole run at once.
+        Reed-Solomon answers by counting <em>symbols</em>.
+      </p>
+
+      <p>
+        A Reed-Solomon code groups bits into <strong>symbols</strong> — usually
+        bytes. It treats a block of data symbols as the values of a polynomial,
+        then transmits extra symbols sampled from that same polynomial. With
+        enough samples, a receiver can reconstruct the polynomial even when some
+        samples are wrong — and from the polynomial, the original data.
+      </p>
+      <p>
+        The accounting is clean. A code with <em>n</em> total symbols and
+        <em>k</em> data symbols carries <em>n − k</em> parity symbols, and can
+        correct up to <strong>t = (n − k) / 2</strong> corrupted symbols —
+        wherever they fall, however many bits inside each one are wrong.
+      </p>
+
+      <div class="figure" id="demo"></div>
+
+      <h2>Why symbols beat bits against bursts</h2>
+      <p>
+        This is the decisive property. A symbol counts as <em>one</em> error
+        whether a single bit in it flipped or all eight did. So a burst of
+        damage twenty bits long, landing across three neighbouring bytes, costs
+        just three symbols of the budget — not twenty. Press
+        <span class="kbd">Burst</span> in the demo: three adjacent symbols fall,
+        and a code with capacity two cannot cope. Now corrupt them one at a time
+        in scattered places — same count, same verdict. Reed-Solomon does not
+        care <em>where</em> the damage is, only how many symbols it touched.
+      </p>
+
+      <div class="note">
+        <strong>What the demo shows, and what it doesn't.</strong> This figure
+        tracks the symbol budget — corrupted symbols against capacity
+        <em>t</em>. The actual decoder recovers the values by locating the
+        errors algebraically (the Berlekamp-Massey algorithm) and solving for
+        them. That machinery is beyond an explorable, but the budget it must
+        respect is exactly the rule shown here.
+      </div>
+
+      <p>
+        Reed-Solomon, invented in 1960, became the workhorse of stored and
+        transmitted data: CDs and DVDs, deep-space probes, broadcast television,
+        data-centre storage — and, as the next page shows, the printed square
+        you scan with a phone.
+      </p>
+
+      <nav class="pager" aria-label="Pagination">
+        <a rel="prev" href="hamming.html">
+          <span class="dir">Previous, part 3</span>
+          <span class="ttl">← Hamming codes</span>
+        </a>
+        <a class="next" rel="next" href="qr.html">
+          <span class="dir">Next, part 5</span>
+          <span class="ttl">QR codes →</span>
+        </a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      Mend — an interactive essay on error-correcting codes. Built with vanilla
+      HTML, CSS and JavaScript; no frameworks, no build step. Keyboard-operable
+      and built to WCAG 2.2 AA.
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    Mend.initCodec({
+      mount: "#demo",
+      mode: "reed-solomon",
+      caption: "<b>Demo 4 — the symbol budget.</b> Twelve symbols, eight of them data; " +
+        "capacity is two corrupted symbols. Corrupt symbols individually or in a " +
+        "burst, then decode to test the budget."
+    });
+  </script>
+</body>
+</html>
