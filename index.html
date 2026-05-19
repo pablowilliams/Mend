@@ -3,129 +3,447 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Noise and redundancy — Mend</title>
-  <meta name="description" content="An interactive essay on error-correcting codes. Part one: why every channel is noisy, and how raw redundancy buys reliability.">
+  <title>Mend: an interactive monograph on error-correcting codes</title>
+  <meta name="description" content="A long-form interactive treatment of error-correcting codes: noise and redundancy, parity, Hamming codes and the syndrome, Reed-Solomon and symbol errors, and QR codes. With a literature review.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
+  <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
 
   <header class="site-head">
     <div class="wrap">
       <a class="brand" href="index.html">Mend</a>
-      <span class="tagline">An interactive essay on how data survives a noisy world</span>
+      <span class="tagline">An interactive monograph on error-correcting codes</span>
     </div>
   </header>
 
-  <nav class="parts" aria-label="Essay parts">
-    <ol>
-      <li><a href="index.html" aria-current="page">1. Noise &amp; redundancy</a></li>
-      <li><a href="parity.html">2. Parity</a></li>
-      <li><a href="hamming.html">3. Hamming codes</a></li>
-      <li><a href="reed-solomon.html">4. Reed-Solomon</a></li>
-      <li><a href="qr.html">5. QR codes</a></li>
-    </ol>
-  </nav>
-
-  <main id="main" tabindex="-1">
+  <main id="main" tabindex="-1" class="essay">
     <div class="wrap">
-      <p class="eyebrow">Part 1</p>
-      <h1>Noise and redundancy</h1>
+      <h1>Mend</h1>
       <p class="lede">
-        Every channel is noisy. A scratched disc, a faint radio signal, a cosmic
-        ray flipping a bit in memory — somewhere between sender and receiver, a
-        zero becomes a one. Error-correcting codes are how data arrives intact
-        anyway.
+        How a message arrives intact across a channel that corrupts it, by
+        carrying enough structure that the damage can be located and undone.
       </p>
 
-      <p>
-        Start with the problem in its rawest form. You want to send a single
-        bit. The channel, now and then, flips it. The receiver has no separate
-        way to know the truth — all it ever sees is what arrives. If a flip
-        happens, the receiver believes the wrong value, and nothing in the bit
-        itself gives the lie away.
+      <p class="docmeta">
+        An interactive monograph in eight sections, with five live figures.
+        <b>Reading time</b> roughly forty minutes. The figures are operable by
+        mouse, touch and keyboard, and the document conforms to WCAG&nbsp;2.2&nbsp;AA.
+        Built as a single static page in vanilla HTML, CSS and JavaScript, with
+        no framework and no build step.
       </p>
 
-      <p>
-        The only cure is to send <strong>more than the message</strong>. Extra
-        bits, carrying no new information, arranged so that the noise has to
-        work much harder to produce a believable lie. That surplus is
-        <strong>redundancy</strong>, and spending it well is the whole subject.
-      </p>
+      <section class="abstract" aria-label="Abstract">
+        <h2>Abstract</h2>
+        <p>
+          An error-correcting code adds structured redundancy to a message so
+          that a receiver can detect, and often repair, the corruption a noisy
+          channel introduces. This document develops the subject from its
+          foundations. It begins with the channel and the bluntest possible
+          response to it, the repetition code. It reviews the historical
+          development of the field, from Shannon's non-constructive proof that
+          reliable communication is possible to the constructions that followed.
+          It then treats the principal code families in turn: parity and its
+          two-dimensional arrangement, the Hamming codes and the syndrome that
+          locates a single error, the Reed-Solomon codes that work on symbols
+          and so absorb bursts of damage, and the QR code that prints
+          Reed-Solomon onto a physical surface.
+        </p>
+        <p>
+          Every figure is interactive. The repetition, parity and Hamming
+          figures implement the actual decoders, and corruption applied by the
+          reader is detected and repaired exactly as the algorithm specifies.
+          The Reed-Solomon and QR figures model the error budget those codes
+          must respect, the genuine capacity rule, while leaving the decoding
+          algebra outside the scope of an explorable; each figure says so.
+        </p>
+      </section>
 
-      <h2>The bluntest instrument</h2>
-      <p>
-        The simplest redundant code just repeats. To send a message, send it
-        three times. The receiver compares the copies bit by bit and takes the
-        <strong>majority vote</strong>: if two copies agree and one differs, the
-        odd one out is assumed corrupted. A single flip in any one copy is
-        silently outvoted and repaired.
-      </p>
-
-      <div class="figure" id="demo"></div>
-
-      <p>
-        Corrupt one bit in the grid and decode — the majority absorbs it.
-        Corrupt two bits in the <em>same column</em> and the vote tips the wrong
-        way: the code fails. That is the bargain in miniature. The repetition
-        code corrects a single error per column, and it pays dearly for it.
-      </p>
-
-      <div class="note">
-        <strong>The price.</strong> To send seven bits, the demo transmitted
-        twenty-one. Two thirds of the channel carried nothing new. The
-        repetition code's <em>rate</em> — useful bits over total bits — is one
-        third. It works, and almost no real system uses it, because the rest of
-        this essay does far better for far less.
-      </div>
-
-      <h2>The questions that follow</h2>
-      <p>
-        Every code answers two questions. How many errors can it
-        <strong>detect</strong> — notice that something is wrong? And how many
-        can it <strong>correct</strong> — repair without asking for a resend?
-        Detection is cheap; correction is dear. The art is getting more of both
-        from less redundancy.
-      </p>
-      <p>
-        <strong>Parity</strong> adds a single bit and detects any one error.
-        <strong>Hamming codes</strong> add a handful and <em>locate</em> the
-        error precisely. <strong>Reed-Solomon</strong> works on whole symbols
-        and shrugs off bursts of damage. And QR codes wrap Reed-Solomon around a
-        printed square so it survives coffee, scratches and a torn corner. Four
-        pages, each one buying more reliability with less waste.
-      </p>
-
-      <nav class="pager" aria-label="Pagination">
-        <span aria-disabled="true">
-          <span class="dir">Previous</span>
-          <span class="ttl">The beginning</span>
-        </span>
-        <a class="next" rel="next" href="parity.html">
-          <span class="dir">Next, part 2</span>
-          <span class="ttl">Parity →</span>
-        </a>
+      <nav class="toc" aria-label="Table of contents">
+        <h2>Contents</h2>
+        <ol>
+          <li><a href="#s1">Noise and the channel</a></li>
+          <li><a href="#s2">Redundancy: the repetition code</a></li>
+          <li><a href="#s3">A history of coding theory: a literature review</a></li>
+          <li><a href="#s4">Parity and two-dimensional parity</a></li>
+          <li><a href="#s5">Hamming codes and the syndrome</a></li>
+          <li><a href="#s6">Reed-Solomon and symbol errors</a></li>
+          <li><a href="#s7">QR codes</a></li>
+          <li><a href="#s8">Conclusion</a></li>
+        </ol>
       </nav>
+
+      <section id="s1">
+        <h2><span class="secnum">1</span>Noise and the channel</h2>
+        <p>
+          Every channel that carries data is imperfect. A scratch crosses an
+          optical disc, a wireless signal fades, a cosmic ray flips a bit in a
+          memory chip. In each case a value that left the sender as a zero may
+          reach the receiver as a one. The receiver has no independent record of
+          the truth; all it ever holds is what arrived. If a bit was flipped in
+          transit, the receiver believes the wrong value, and nothing in the bit
+          itself reveals the error.
+        </p>
+        <p>
+          The only defence is to send more than the message. The sender adds
+          extra bits that carry no new information of their own but are computed
+          from the message according to a fixed rule, so that the bits the
+          receiver gets are constrained: only certain combinations are valid. A
+          combination that the noise has corrupted will, with luck and good
+          design, fail the constraint and so announce itself. That surplus of
+          structure is redundancy, and the whole subject is the study of how to
+          spend it well.
+        </p>
+        <p>
+          Two questions are asked of every code, and the distinction between
+          them runs through the document. How many errors can the code detect,
+          that is, notice as having occurred? And how many can it correct, that
+          is, repair without a retransmission? Detection is inexpensive.
+          Correction is dear, because to repair an error the receiver must
+          determine not only that something is wrong but precisely what and
+          where. The sections that follow buy increasing amounts of both, for
+          decreasing amounts of redundancy.
+        </p>
+      </section>
+
+      <section id="s2">
+        <h2><span class="secnum">2</span>Redundancy: the repetition code</h2>
+        <p>
+          The simplest code that corrects errors is the repetition code. To send
+          a message, the sender transmits it several times; the figure below
+          sends it three. The receiver compares the copies bit by bit and, where
+          they disagree, takes the majority view: if two copies of a bit agree
+          and the third differs, the third is presumed corrupted and overruled.
+          A single error in any one copy is silently outvoted.
+        </p>
+
+        <div id="fig-repetition"></div>
+
+        <p>
+          Corrupt one bit in a column of the figure and the majority absorbs it.
+          Corrupt two bits in the same column and the vote tips the wrong way;
+          the code fails, and it fails without warning. This is the bargain in
+          its crudest form. The triple repetition code corrects any single error
+          per column, and it pays heavily for the privilege: to send seven bits
+          it transmitted twenty-one, so two thirds of the channel carried nothing
+          new. The ratio of useful bits to transmitted bits, the rate of the
+          code, is one third. Almost no real system uses repetition, because
+          every code in the sections that follow achieves more correction for
+          far less redundancy. What the repetition code provides is the plainest
+          possible statement of what redundancy buys.
+        </p>
+      </section>
+
+      <section id="s3">
+        <h2><span class="secnum">3</span>A history of coding theory: a literature review</h2>
+        <p>
+          The codes treated in this document were developed across roughly half
+          a century, and each was a response to a definite limitation of what
+          preceded it. This section traces that development. As in any
+          literature review the emphasis is causal: the concern is which earlier
+          shortcoming each contribution was built to remove.
+        </p>
+        <p>
+          The field opens with Claude Shannon's 1948 theory of communication
+          <a class="cite" href="#ref-1">[1]</a>. Shannon proved that every noisy
+          channel has a capacity, a rate below which communication with an
+          arbitrarily small error probability is possible, and above which it is
+          not. The result was decisive and, in a particular sense, unsatisfying:
+          the proof was non-constructive. It established that good codes exist
+          without exhibiting one, and it left open the practical question of how
+          to build a code that approached the promised capacity.
+        </p>
+        <p>
+          The first practical answer came from Richard Hamming, whose 1950 paper
+          <a class="cite" href="#ref-2">[2]</a> was prompted by an ordinary
+          frustration. The relay computer he used rejected a program the moment
+          it detected an error, so a fault entered over a weekend wasted the
+          weekend. Hamming devised codes that did not merely detect a single
+          error but located it exactly, so the machine could repair the fault
+          and continue. Marcel Golay had, the year before, published a short note
+          <a class="cite" href="#ref-3">[3]</a> describing a remarkably efficient
+          code of the same kind. These early codes were defined over individual
+          bits, and they corrected a fixed, small number of bit errors in a
+          block. That was their limitation. Real channels, and storage media in
+          particular, do not corrupt bits independently and one at a time. They
+          produce bursts: a scratch or a dropout ruins a long run of consecutive
+          bits at once, and a code that corrects one or two scattered bit errors
+          is overwhelmed.
+        </p>
+        <p>
+          The decisive response to burst errors was the family of codes
+          published by Irving Reed and Gustave Solomon in 1960
+          <a class="cite" href="#ref-4">[4]</a>. Reed-Solomon codes operate not
+          on individual bits but on symbols, typically bytes. A burst of damage
+          that ruins twenty consecutive bits falls within only two or three
+          symbols, and a Reed-Solomon code counts that as two or three errors,
+          not twenty. The codes were ideally suited to storage, but they carried
+          a difficulty of their own: as first published they had no efficient
+          decoding procedure. That gap was closed by Elwyn Berlekamp in 1968
+          <a class="cite" href="#ref-5">[5]</a> and by James Massey in 1969
+          <a class="cite" href="#ref-6">[6]</a>, whose algorithm made
+          Reed-Solomon decoding fast enough for practical use, and it is their
+          work that put the codes into compact discs, deep-space telemetry and,
+          as section seven describes, the QR code.
+        </p>
+        <p>
+          One question raised in 1948 still stood: Shannon's capacity remained,
+          in practice, unreached. Robert Gallager's 1962 thesis
+          <a class="cite" href="#ref-7">[7]</a> had described low-density
+          parity-check codes that could approach it, but decoding them was
+          infeasible on the hardware of the time, and the construction was
+          largely forgotten for thirty years. The capacity was finally
+          approached in practice by the turbo codes of Claude Berrou and
+          colleagues in 1993 <a class="cite" href="#ref-8">[8]</a>, whose
+          iterative decoder came within a fraction of a decibel of the Shannon
+          limit and astonished the field. The turbo result prompted the
+          rediscovery of Gallager's low-density parity-check codes, which are now
+          standard in modern wireless and storage systems. The arc from Shannon's
+          existence proof to a practical code that nearly meets it took
+          forty-five years.
+        </p>
+        <p>
+          The last contribution this document draws on is not a new code but a
+          new application of an existing one. The QR code, introduced by the
+          Japanese company Denso Wave in 1994 <a class="cite" href="#ref-9">[9]</a>,
+          wrapped Reed-Solomon error correction around a printed two-dimensional
+          pattern, so that a symbol could be read reliably despite the smudges,
+          scratches and torn corners that a printed surface inevitably collects.
+          It is the most visible piece of coding theory in ordinary life, and it
+          is the subject the document closes on.
+        </p>
+        <a class="totop" href="#main">Return to contents</a>
+      </section>
+
+      <section id="s4">
+        <h2><span class="secnum">4</span>Parity and two-dimensional parity</h2>
+        <p>
+          A parity bit is the smallest useful unit of redundancy. Given a block
+          of data bits, count how many of them are ones, and append a single bit
+          chosen so that the total count of ones, data and parity together, is
+          even. The receiver counts the ones in everything it received. An even
+          count is consistent; an odd count means a bit has flipped. Because a
+          single flip always changes the parity of the count, a single error is
+          always detected.
+        </p>
+        <p>
+          A single parity bit, however, corrects nothing, and it is defeated by
+          two errors, since a second flip restores the count's parity and the
+          damage passes unseen. To locate an error rather than merely notice it
+          takes a little more redundancy, though not much. Arrange the data as a
+          grid and add a parity bit for every row and a parity bit for every
+          column. A single corrupted data bit now breaks the parity of exactly
+          one row and exactly one column, and those two failing lines intersect
+          at one cell, which is the error.
+        </p>
+
+        <div id="fig-parity"></div>
+
+        <p>
+          Corrupt one data bit in the figure and decode: a row fails, a column
+          fails, and the cell where they cross is identified and repaired. This
+          is genuine single-error correction, assembled from nothing but parity
+          bits. Corrupt two bits and the scheme strains, as the figure shows:
+          two failing rows and two failing columns leave four candidate
+          intersections, and the code can no longer say which two hold the
+          errors. It still detects the damage; it can no longer place it.
+          Two-dimensional parity is the first appearance of the idea that drives
+          the rest of the document, that the pattern of which checks fail is
+          itself an address.
+        </p>
+      </section>
+
+      <section id="s5">
+        <h2><span class="secnum">5</span>Hamming codes and the syndrome</h2>
+        <p>
+          Hamming's codes make the address explicit. The Hamming (7,4) code, the
+          figure's subject, carries four data bits in a seven-bit codeword, the
+          remaining three bits being parity. The placement of those bits is the
+          whole construction. Number the seven positions one to seven. The parity
+          bits occupy the positions that are powers of two, namely one, two and
+          four; the data bits fill the rest.
+        </p>
+        <p>
+          Each parity bit checks every position whose number, written in binary,
+          includes that parity bit's place. Parity bit one checks every position
+          with an odd number; parity bit two checks positions two, three, six and
+          seven; parity bit four checks positions four through seven. The
+          arrangement works because every number from one to seven has a unique
+          binary representation, so every position is covered by a unique
+          combination of the three checks.
+        </p>
+
+        <div id="fig-hamming"></div>
+
+        <p>
+          To decode, the receiver recomputes the three checks and writes their
+          pass-or-fail verdicts as a three-bit binary number, the syndrome. If
+          the syndrome is zero, every check passed and the codeword is clean. If
+          it is not zero, it is, read directly as a number, the position of the
+          flipped bit, because only the bit at that position is covered by
+          exactly the set of checks that failed. The receiver flips that bit
+          back, and the single error is gone. Corrupt one bit in the figure and
+          the syndrome names its position outright, with no search.
+        </p>
+        <p>
+          The figure also shows the code's limit. Corrupt two bits and decode
+          anyway: the syndrome still produces a position, and the decoder
+          confidently flips the wrong bit. The Hamming (7,4) code guarantees
+          correction for a single error only. Adding one further parity bit over
+          the whole codeword yields the scheme known as SECDED, which corrects
+          one error and detects two, and which has guarded computer memory for
+          decades.
+        </p>
+      </section>
+
+      <section id="s6">
+        <h2><span class="secnum">6</span>Reed-Solomon and symbol errors</h2>
+        <p>
+          The codes of the previous sections count individual bits. Reed-Solomon
+          codes count symbols, where a symbol is a small group of bits, usually
+          a byte. The data symbols are treated as the values that determine a
+          polynomial, and the codeword consists of additional symbols sampled
+          from that same polynomial. With enough samples the receiver can
+          reconstruct the polynomial even when some samples are wrong, and from
+          the polynomial it recovers the original data.
+        </p>
+        <p>
+          The accounting is clean. A code with <em>n</em> symbols in all, of
+          which <em>k</em> carry data, devotes <em>n</em>&nbsp;&minus;&nbsp;<em>k</em>
+          symbols to redundancy and can correct up to
+          (<em>n</em>&nbsp;&minus;&nbsp;<em>k</em>)&nbsp;/&nbsp;2 corrupted
+          symbols, wherever they fall.
+        </p>
+
+        <div id="fig-reed-solomon"></div>
+
+        <p>
+          The decisive property is that a symbol counts as a single error
+          whether one bit inside it flipped or all of them did. A burst of
+          damage twenty bits long that lands across three neighbouring bytes
+          therefore costs three symbols of the budget, not twenty. The figure
+          makes this concrete: corrupt three adjacent symbols with the burst
+          control, or three scattered symbols individually, and the verdict is
+          the same, because Reed-Solomon does not care where the damage lies,
+          only how many symbols it touched. The figure tracks that symbol budget;
+          the decoding algebra that recovers the actual values, the
+          Berlekamp-Massey algorithm named in the literature review, lies beyond
+          what an explorable can show, but the budget it must respect is exactly
+          the rule the figure enforces.
+        </p>
+      </section>
+
+      <section id="s7">
+        <h2><span class="secnum">7</span>QR codes</h2>
+        <p>
+          A QR code is Reed-Solomon error correction made physical. Each black or
+          white square, called a module, is one bit. The three large nested
+          squares in the corners are finder patterns, which let a scanner locate
+          and orient the code from any angle. The remaining modules carry the
+          data and, woven through it, Reed-Solomon parity computed over the
+          whole symbol.
+        </p>
+
+        <div id="fig-qr"></div>
+
+        <p>
+          Because the parity is Reed-Solomon, the reasoning of the previous
+          section applies without change. Damage measured in modules is damage
+          measured in symbols, and a scratch that destroys a connected blob of
+          modules costs only the few symbols it overlaps. A QR code lets its
+          creator choose an error-correction level, trading data capacity for
+          resilience: the levels recover roughly seven, fifteen, twenty-five and
+          thirty percent of the symbol. The highest level is the reason a QR code
+          with a company logo stamped over its centre still scans. In the figure,
+          damage some modules, choose a level, and test the result; the corner
+          finder patterns are marked structural and protected from editing,
+          because a scanner that cannot locate them never reaches the stage of
+          decoding at all.
+        </p>
+      </section>
+
+      <section id="s8">
+        <h2><span class="secnum">8</span>Conclusion</h2>
+        <p>
+          Error correction begins from the fact that a channel corrupts what it
+          carries and the receiver cannot tell, from a corrupted value alone,
+          that anything is wrong. The remedy is structured redundancy. The
+          repetition code supplied it in the crudest form, at a rate of one
+          third. A parity bit detected a single error for the cost of one bit,
+          and arranged in two dimensions it located one. The Hamming codes made
+          the location explicit, spelling out the address of a flipped bit in
+          the binary syndrome of three overlapping checks. Reed-Solomon codes
+          moved from bits to symbols and so absorbed the bursts that defeat
+          bit-level codes. The QR code printed all of it onto paper.
+        </p>
+        <p>
+          The literature review placed this progression in its history. Shannon
+          proved that reliable communication was possible without showing how;
+          Hamming gave the first construction; Reed and Solomon answered the
+          burst errors that bit-level codes could not; Berlekamp and Massey made
+          their codes practical to decode; and the turbo and low-density
+          parity-check codes finally reached, after forty-five years, the
+          capacity Shannon had promised. A reader who has followed the argument
+          here holds the question that organises that whole history: how to add
+          the least redundancy that still lets a receiver find the damage and
+          undo it.
+        </p>
+        <a class="totop" href="#main">Return to contents</a>
+      </section>
+
+      <section id="refs" class="references" aria-label="References">
+        <h2><span class="secnum">R</span>References</h2>
+        <ol>
+          <li id="ref-1">Shannon, C. (1948). A mathematical theory of communication. <i>Bell System Technical Journal</i>, 27(3-4).</li>
+          <li id="ref-2">Hamming, R. (1950). Error detecting and error correcting codes. <i>Bell System Technical Journal</i>, 29(2).</li>
+          <li id="ref-3">Golay, M. (1949). Notes on digital coding. <i>Proceedings of the IRE</i>, 37.</li>
+          <li id="ref-4">Reed, I. and Solomon, G. (1960). Polynomial codes over certain finite fields. <i>Journal of the Society for Industrial and Applied Mathematics</i>, 8(2).</li>
+          <li id="ref-5">Berlekamp, E. (1968). <i>Algebraic Coding Theory</i>. McGraw-Hill.</li>
+          <li id="ref-6">Massey, J. (1969). Shift-register synthesis and BCH decoding. <i>IEEE Transactions on Information Theory</i>, 15(1).</li>
+          <li id="ref-7">Gallager, R. (1962). Low-density parity-check codes. <i>IRE Transactions on Information Theory</i>, 8(1).</li>
+          <li id="ref-8">Berrou, C., Glavieux, A. and Thitimajshima, P. (1993). Near Shannon limit error-correcting coding and decoding: turbo codes. <i>Proceedings of the IEEE International Conference on Communications</i>.</li>
+          <li id="ref-9">Denso Wave Incorporated (1994). QR Code; later standardised as ISO/IEC 18004.</li>
+        </ol>
+      </section>
     </div>
   </main>
 
   <footer class="site-foot">
     <div class="wrap">
-      Mend — an interactive essay on error-correcting codes. Built with vanilla
-      HTML, CSS and JavaScript; no frameworks, no build step. Keyboard-operable
-      and built to WCAG 2.2 AA.
+      Mend — an interactive monograph on error-correcting codes. Built with
+      vanilla HTML, CSS and JavaScript; no frameworks, no build step.
+      Keyboard-operable and built to WCAG 2.2 AA.
     </div>
   </footer>
 
   <script src="app.js"></script>
   <script>
-    Mend.initCodec({
-      mount: "#demo",
-      mode: "repetition",
-      caption: "<b>Demo 1 — the repetition code.</b> Each row is one copy of the same " +
-        "seven-bit message. Click a cell, or use the arrow keys and Enter, to " +
-        "corrupt a transmitted bit. Decode takes a majority vote in every column."
-    });
+    (function () {
+      var bar = document.getElementById("progress-bar");
+      function upd() {
+        var h = document.documentElement, m = h.scrollHeight - h.clientHeight;
+        bar.style.width = (m <= 0 ? 0 : Math.min(1, h.scrollTop / m) * 100) + "%";
+      }
+      addEventListener("scroll", upd, { passive: true });
+      addEventListener("resize", upd);
+      upd();
+    })();
+    Mend.initCodec({ mount: "#fig-repetition", mode: "repetition",
+      caption: "<b>Figure 1.</b> The triple repetition code. Each row is one copy of a " +
+        "seven-bit message; decoding takes a majority vote in every column." });
+    Mend.initCodec({ mount: "#fig-parity", mode: "parity2d",
+      caption: "<b>Figure 2.</b> Two-dimensional parity. One failing row and one failing " +
+        "column cross at a single corrupted bit, which is then repaired." });
+    Mend.initCodec({ mount: "#fig-hamming", mode: "hamming",
+      caption: "<b>Figure 3.</b> The Hamming (7,4) code. The three-bit syndrome, read as " +
+        "a number, is the position of a single flipped bit." });
+    Mend.initCodec({ mount: "#fig-reed-solomon", mode: "reed-solomon",
+      caption: "<b>Figure 4.</b> The Reed-Solomon symbol budget. A code of capacity two " +
+        "corrects up to two corrupted symbols, however many bits within each are wrong." });
+    Mend.initCodec({ mount: "#fig-qr", mode: "qr",
+      caption: "<b>Figure 5.</b> A QR code's error budget across the four correction " +
+        "levels. Structural finder patterns are locked." });
   </script>
 </body>
 </html>
